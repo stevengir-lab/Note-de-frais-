@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notes de frais">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Notes de frais</title>
+<style>
+:root{color-scheme:light dark;--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#fff,#0b1a17);--ink:light-dark(#0d1f1b,#eef5ec);--mute:light-dark(#56655f,#9fb3ab);--line:light-dark(#dfe6e2,#22342f);--card:light-dark(#f4f8f2,#12241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{background:var(--green);color:#fff;padding:18px 0 22px}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.month{display:flex;align-items:center;gap:4px}
+.month h1{font-size:clamp(22px,6vw,30px);text-transform:capitalize;min-width:0;text-align:center;white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:420px){.figs b{font-size:20px}.big{font-size:16px}}
+.ghost{background:transparent;color:inherit;padding:0 12px;font-size:22px}
+.gear{font-size:15px;background:rgba(255,255,255,.12);color:#fff}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.fig{border-top:1px solid rgba(255,255,255,.25);padding-top:8px}
+.fig b{display:block;font:700 24px/1.1 "Inter Tight",sans-serif;color:var(--lime)}
+.fig span{font-size:13px;color:#cfe3dc}
+.shoot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:18px}
+.big{background:var(--lime);color:var(--green);font-size:18px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px}
+.alt{background:rgba(255,255,255,.12);color:#fff}
+main{padding:18px 0 120px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 14px}
+#xsubj{white-space:pre-line}
+.warn{background:#ffe6e1;color:#7a1d0f;border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0}
+.list{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.thumb{width:56px;height:56px;border-radius:10px;background:var(--card);object-fit:cover;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.lib{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--mute)}
+.amt{text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-inline-end:6px;background:var(--card);color:var(--ink)}
+.tag.restaurant{background:#ffd9d2;color:#6b1a0d}.tag.panier{background:var(--lime);color:var(--green)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.primary{background:var(--green);color:#fff}
+:root[data-theme=dark] .primary{background:var(--lime);color:var(--green)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .primary{background:var(--lime);color:var(--green)}}
+.second{background:var(--card);color:var(--ink)}
+.danger{background:transparent;color:var(--coral)}
+dialog{border:0;padding:0;width:min(720px,100%);max-width:100%;max-height:100%;margin:auto auto 0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,20,16,.55)}
+.sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.sheet h2{font-size:22px}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.photo{width:100%;max-height:260px;object-fit:contain;background:var(--card);border-radius:12px}
+.status{font-size:14px;color:var(--mute);min-height:1.4em}
+.status.ok{color:#0a7a4f}.status.err{color:var(--coral)}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guests{display:grid;gap:8px}.ghead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.colnote{font-weight:600;color:var(--ink)}
+.guest{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 44px;gap:6px;align-items:start}.guest .soc{grid-column:1/3}.guest .x{padding:0;background:var(--card);color:var(--ink)}
+.tag.interne{background:#dbe7ff;color:#14306b}
+.apercu{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;background:var(--card)}
+.apercu summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}
+.apercu .scroll{padding:0 8px 4px}.apercu .note{padding:0 14px;margin:6px 0 12px}
+#aptab{border-collapse:collapse;font-size:13px;width:100%;min-width:640px;background:var(--bg)}
+#aptab th,#aptab td{border:1px solid var(--line);padding:5px 6px;vertical-align:top}
+#aptab th{font-weight:600;background:var(--lime);color:var(--green);text-align:center}
+#aptab td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+#aptab td.l{white-space:pre-line;min-width:180px}
+#aptab tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+#aptab tr.rep td{border:0;padding-top:3px}
+.irow{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}
+.ihead{display:flex;justify-content:space-between;align-items:center;gap:8px}.ifile{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.igrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.igrid select,.igrid input:nth-child(3){grid-column:span 2}
+.irow .x{min-height:36px;padding:0 12px;background:var(--card);color:var(--ink)}
+.errtxt{color:var(--coral)}#ilist{display:grid;gap:10px;max-height:60vh;overflow:auto}
+.thumb.pdf{background:#ffd9d2;color:#6b1a0d;font-weight:700}.todo{color:var(--coral);font-size:12px}
+.forfait{background:var(--lime);color:var(--green);border-radius:12px;padding:12px 14px;font-weight:600}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.full{max-height:85vh}
+.full img{width:100%;border-radius:12px}
+.send p{margin:0}
+.mail{font-weight:600;word-break:break-all}
+@media (prefers-reduced-motion:no-preference){.item{transition:background .15s}.item:hover{background:var(--card)}}
+header{padding-top:calc(18px + env(safe-area-inset-top))}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.sec{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.sec h3{font-size:17px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.keyok{color:#0a7a4f;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="month">
+        <button class="ghost" id="prev" aria-label="Mois précédent">‹</button>
+        <h1 id="mname">Notes de frais</h1>
+        <button class="ghost" id="next" aria-label="Mois suivant">›</button>
+      </div>
+      <button class="gear" id="openSet">Réglages</button>
+    </div>
+    <div class="figs">
+      <div class="fig"><b id="fV">0,00 €</b><span>Voyages & déplacements</span></div>
+      <div class="fig"><b id="fI">0,00 €</b><span>Repas clients et internes</span></div>
+      <div class="fig"><b id="fT">0,00 €</b><span>Total du mois</span></div>
+    </div>
+    <div class="shoot">
+      <button class="big" id="shoot">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
+        Photographier un ticket</button>
+      <button class="alt" id="manual">Sans photo</button>
+    </div>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="gal" accept="image/*" hidden>
+    <input type="file" id="imp" accept="application/pdf,image/*" multiple hidden>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="msg"></div>
+  <p class="note"><span id="count">Chargement…</span> · <a href="#" id="fromGal">Ajouter depuis la galerie</a> · <a href="#" id="fromImp">Importer des factures (PDF Uber Eats…)</a> · <a href="#" id="setForf">Panier repas : <span id="forfVal">8,65 €</span></a></p>
+  <details class="apercu" id="apercu" hidden>
+    <summary>Aperçu de la note du mois <span id="apsum" class="sub"></span></summary>
+    <div class="scroll"><table id="aptab"></table></div>
+    <p class="note">Même contenu et mêmes colonnes que l'Excel généré, triés par date.</p>
+  </details>
+  <ul class="list" id="list"></ul>
+</main>
+
+<div class="bar"><div class="wrap">
+  <button class="primary" id="send">Envoyer la note du mois</button>
+  <button class="second" id="gen">Excel seul</button>
+</div></div>
+
+<dialog id="dlg"><form class="sheet" id="form" method="dialog">
+  <div class="shead"><h2 id="ftitle">Nouveau ticket</h2><button type="button" class="second" id="fclose">Fermer</button></div>
+  <img id="fphoto" class="photo" alt="Photo du ticket" hidden>
+  <div class="status" id="fstatus"></div>
+  <label>Type de dépense
+    <select id="ftype" required>
+      <option value="parking">Parking</option>
+      <option value="carburant">Carburant</option>
+      <option value="restaurant">Restaurant (clients ou collègues)</option>
+      <option value="panier">Panier repas (seul)</option>
+    </select></label>
+  <div class="row2">
+    <label>Date<input type="date" id="fdate" required></label>
+    <label>Lieu<input id="flieu" placeholder="ex. Indigo gare" required></label>
+  </div>
+  <div id="famounts" class="row3">
+    <label>TTC (€)<input id="fttc" inputmode="decimal" placeholder="0,00"></label>
+    <label>TVA (€)<input id="ftva" inputmode="decimal" placeholder="0,00"></label>
+    <label>HT (€)<input id="fht" inputmode="decimal" placeholder="0,00"></label>
+  </div>
+  <div id="fforfait" class="forfait" hidden></div>
+  <div id="finv" hidden class="guests">
+    <div class="ghead"><span>Personnes invitées</span><span id="fcol" class="colnote"></span></div>
+    <div id="glist"></div>
+    <button type="button" class="second" id="gadd">+ Ajouter un invité</button>
+  </div>
+  <div class="actions">
+    <button type="button" class="danger" id="fdel" hidden>Supprimer</button>
+    <button type="button" class="second" id="fview" hidden>Voir la photo</button>
+    <button type="submit" class="primary" id="fsave">Enregistrer</button>
+  </div>
+</form></dialog>
+
+<dialog id="dset"><form class="sheet" id="sform" method="dialog">
+  <div class="shead"><h2>Réglages</h2><button type="button" class="second" id="sclose">Fermer</button></div>
+  <h3>En-tête de l'Excel</h3>
+  <div class="row2">
+    <label>Société<input id="ssociete" placeholder="Nom de l'entreprise"></label>
+    <label>Agence<input id="sagence" placeholder="Ville"></label>
+  </div>
+  <div class="row2">
+    <label>Nom et prénom<input id="snom" placeholder="NOM Prénom"></label>
+    <label>Matricule<input id="smatricule" inputmode="numeric" placeholder="00000"></label>
+  </div>
+  <label>Forfait panier repas (€)<input id="sforfait" inputmode="decimal" placeholder="8,65"></label>
+  <label>Prénom dans le nom du fichier<input id="sprenom" placeholder="Prénom"></label>
+  <div class="sec"><h3>Destinataires</h3>
+    <label>Destinataire (À)<input id="smail1" type="email" placeholder="adresse@entreprise.fr"></label>
+    <label>En copie (Cc, facultatif)<input id="smail2" type="email" placeholder="adresse@entreprise.fr"></label>
+  </div>
+  <div class="sec"><h3>Lecture automatique des tickets</h3>
+    <label>Clé API Anthropic<input id="skey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+    <p class="note">Elle reste sur ce téléphone et ne sert qu'à lire tes tickets. Crée-la sur console.anthropic.com, rubrique API Keys. Compte environ 1 centime par ticket.</p>
+  </div>
+  <div class="actions"><button type="submit" class="primary" id="ssave">Enregistrer</button></div>
+  <div class="sec"><h3>Sauvegarde</h3>
+    <p class="note" id="bkinfo">Tes tickets et photos sont gardés sur ce téléphone uniquement. Fais une sauvegarde chaque mois et range-la dans Fichiers ou iCloud Drive.</p>
+    <div class="btnrow"><button type="button" class="second" id="bkout">Créer une sauvegarde</button><button type="button" class="second" id="bkin">Restaurer</button></div>
+    <input type="file" id="bkfile" accept=".zip,application/zip" hidden>
+  </div>
+</form></dialog>
+
+<dialog id="dsend"><div class="sheet send">
+  <div class="shead"><h2>Envoyer la note</h2><button type="button" class="second" id="xclose">Fermer</button></div>
+  <p id="xfile"></p>
+  <p>Destinataires :</p>
+  <p class="mail" id="xto"></p>
+  <p class="note" id="xsubj"></p>
+  <div class="actions"><button type="button" class="second" id="xcopy">Copier les adresses</button><button type="button" class="second" id="xdl">Télécharger</button><button type="button" class="primary" id="xshare">Envoyer par Mail</button></div>
+</div></dialog>
+
+<dialog id="dimp"><div class="sheet">
+  <div class="shead"><h2>Importer des factures</h2><button type="button" class="second" id="iclose">Fermer</button></div>
+  <div class="status" id="istatus"></div>
+  <div id="ilist"></div>
+  <div class="actions"><button type="button" class="primary" id="isave" disabled>Tout enregistrer</button></div>
+</div></dialog>
+
+<dialog id="dview" class="full"><div class="sheet">
+  <div class="shead"><h2>Justificatif</h2><button type="button" class="second" id="vclose">Fermer</button></div>
+  <img id="vimg" alt="Photo du ticket">
+</div></dialog>
+
+<dialog id="dconf"><div class="sheet">
+  <h2 id="ctext">Supprimer cette dépense ?</h2>
+  <p class="note">La photo du ticket est supprimée aussi.</p>
+  <div class="actions"><button type="button" class="second" id="cno">Annuler</button><button type="button" class="primary" id="cyes">Supprimer</button></div>
+</div></dialog>
+
+<script src="jszip.min.js"></script>
+<script src="excel.js"></script>
+<script src="import.js"></script>
+<script src="modele.js"></script>
+<script src="anthropic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
